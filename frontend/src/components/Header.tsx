@@ -3,7 +3,7 @@ import { useLang } from '../lib/lang-context'
 import type { Lang } from '../lib/types'
 import Logo from './Logo'
 
-export type View = 'check' | 'login' | 'register' | 'profile'
+export type View = 'check' | 'login' | 'register' | 'profile' | 'admin'
 
 interface Props {
   dark: boolean
@@ -33,6 +33,15 @@ export default function Header({ dark, onToggleTheme, onNavigate }: Props) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {status === 'in' && user?.role === 'admin' && (
+          <button
+            type="button"
+            onClick={() => onNavigate('admin')}
+            className="h-11 cursor-pointer rounded-[10px] border border-line-strong bg-card px-4 text-sm font-semibold text-ink hover:bg-page"
+          >
+            {t.adminLink}
+          </button>
+        )}
         {status === 'in' && user && (
           <button
             type="button"

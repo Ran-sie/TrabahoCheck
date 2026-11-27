@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AiReviewController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChatController;
@@ -27,5 +28,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/chat', ChatController::class)->middleware('throttle:8,1');
     Route::post('/interview/questions', [InterviewController::class, 'questions'])->middleware('throttle:4,1');
     Route::post('/interview/feedback', [InterviewController::class, 'feedback'])->middleware('throttle:10,1');
+
+    Route::middleware(['admin', 'throttle:60,1'])->prefix('admin')->group(function () {
+        Route::get('/stats', [AdminController::class, 'stats']);
+        Route::get('/users', [AdminController::class, 'users']);
+        Route::put('/users/{user}/role', [AdminController::class, 'updateRole']);
+        Route::delete('/users/{user}', [AdminController::class, 'destroy']);
+    });
 });
 Route::post('/ai-review', AiReviewController::class)->middleware('throttle:10,1');

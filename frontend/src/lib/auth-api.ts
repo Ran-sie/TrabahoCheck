@@ -297,3 +297,35 @@ export async function fetchInterviewQuestions(id: string): Promise<InterviewResu
 export function fetchInterviewFeedback(id: string, question: string, answer: string): Promise<InterviewResult<InterviewFeedback>> {
   return interviewCall<InterviewFeedback>('feedback', { id, question, answer })
 }
+
+export interface AdminStats {
+  users: number
+  new_this_week: number
+  with_resume: number
+  admins: number
+}
+
+export interface AdminUser {
+  id: number
+  name: string
+  email: string
+  role: 'user' | 'admin'
+  has_resume: boolean
+  joined: string | null
+}
+
+export interface AdminUserPage {
+  users: AdminUser[]
+  page: number
+  last_page: number
+  total: number
+}
+
+/** Admin-only calls. The server checks the role on every one of them. */
+export const adminApi = {
+  stats: () => call<AdminStats>('GET', '/admin/stats'),
+  users: (search: string, page: number) =>
+    call<AdminUserPage>('GET', `/admin/users?${new URLSearchParams({ search, page: String(page) })}`),
+  setRole: (id: number, role: 'user' | 'admin') => call<{ ok: boolean }>('PUT', `/admin/users/${id}/role`, { role }),
+  remove: (id: number) => call<{ ok: boolean }>('DELETE', `/admin/users/${id}`),
+}

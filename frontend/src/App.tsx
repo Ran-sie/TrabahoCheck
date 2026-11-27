@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import AdminPage from './components/AdminPage'
 import AuthForm from './components/AuthForm'
 import CheckForm from './components/CheckForm'
 import Footer from './components/Footer'
@@ -29,7 +30,7 @@ function readTextFromHash(): string {
 export default function App() {
   const { lang, t } = useLang()
   const { dark, toggle } = useTheme()
-  const { status } = useAuth()
+  const { status, user } = useAuth()
   const [view, setView] = useState<View>('check')
   const [sharedText] = useState(readTextFromHash)
   const [result, setResult] = useState<CheckResult | null>(null)
@@ -76,7 +77,13 @@ export default function App() {
   }
 
   // The profile is for logged-in people only; anyone else is sent to log in.
-  const shown: View = view === 'profile' && status === 'out' ? 'login' : view
+  // The admin page is for admins only; the server also refuses everyone else.
+  const shown: View =
+    (view === 'profile' || view === 'admin') && status === 'out'
+      ? 'login'
+      : view === 'admin' && status === 'in' && user?.role !== 'admin'
+        ? 'check'
+        : view
 
   function navigate(next: View) {
     setView(next)
@@ -102,7 +109,9 @@ export default function App() {
             />
           ) : shown === 'profile' && status === 'in' ? (
             <ProfilePage onSessionEnded={() => navigate('login')} />
-          ) : shown === 'profile' ? null : (
+          ) : shown === 'admin' && status === 'in' ? (
+            <AdminPage onSessionEnded={() => navigate('login')} />
+          ) : shown === 'profile' || shown === 'admin' ? null : (
             <>
               <div className="flex flex-col gap-3 pt-8 pb-8 sm:pt-10">
                 <p className="w-fit rounded-full border border-line bg-card px-3 py-1 text-sm font-semibold text-soft">{t.heroBadge}</p>
