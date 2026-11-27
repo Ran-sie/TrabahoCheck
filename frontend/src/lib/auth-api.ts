@@ -321,11 +321,23 @@ export interface AdminUserPage {
   total: number
 }
 
+export interface AdminFilters {
+  search: string
+  role: '' | 'user' | 'admin'
+  resume: '' | 'yes' | 'no'
+  sort: 'newest' | 'oldest' | 'name'
+}
+
 /** Admin-only calls. The server checks the role on every one of them. */
 export const adminApi = {
   stats: () => call<AdminStats>('GET', '/admin/stats'),
-  users: (search: string, page: number) =>
-    call<AdminUserPage>('GET', `/admin/users?${new URLSearchParams({ search, page: String(page) })}`),
+  users: (filters: AdminFilters, page: number) => {
+    const params = new URLSearchParams({ page: String(page), sort: filters.sort })
+    if (filters.search) params.set('search', filters.search)
+    if (filters.role) params.set('role', filters.role)
+    if (filters.resume) params.set('resume', filters.resume)
+    return call<AdminUserPage>('GET', `/admin/users?${params}`)
+  },
   setRole: (id: number, role: 'user' | 'admin') => call<{ ok: boolean }>('PUT', `/admin/users/${id}/role`, { role }),
   remove: (id: number) => call<{ ok: boolean }>('DELETE', `/admin/users/${id}`),
 }

@@ -355,6 +355,14 @@ const en = {
   adminNext: 'Next',
   adminPage: (p: number, n: number) => `Page ${p} of ${n}`,
   adminLoading: 'Loading…',
+  adminFilterRole: 'Role',
+  adminFilterResume: 'Resume',
+  adminFilterSort: 'Sort',
+  adminAll: 'All',
+  adminResumeYes: 'Has resume',
+  adminResumeNo: 'No resume',
+  adminSort: { newest: 'Newest first', oldest: 'Oldest first', name: 'Name A–Z' },
+  adminClear: 'Clear filters',
 }
 
 export type Strings = typeof en
@@ -709,6 +717,14 @@ const tl: Strings = {
   adminNext: 'Susunod',
   adminPage: (p: number, n: number) => `Page ${p} sa ${n}`,
   adminLoading: 'Naglo-load…',
+  adminFilterRole: 'Role',
+  adminFilterResume: 'Resume',
+  adminFilterSort: 'Ayos',
+  adminAll: 'Lahat',
+  adminResumeYes: 'May resume',
+  adminResumeNo: 'Walang resume',
+  adminSort: { newest: 'Pinakabago', oldest: 'Pinakaluma', name: 'Pangalan A–Z' },
+  adminClear: 'Alisin ang filters',
 }
 
 export const STRINGS = { en, tl }

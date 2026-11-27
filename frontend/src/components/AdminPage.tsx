@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { adminApi, AuthError, type AdminStats, type AdminUser, type AdminUserPage } from '../lib/auth-api'
+import { adminApi, AuthError, type AdminFilters, type AdminStats, type AdminUser, type AdminUserPage } from '../lib/auth-api'
 import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
 
@@ -16,6 +16,10 @@ export default function AdminPage({ onSessionEnded }: { onSessionEnded: () => vo
   const [list, setList] = useState<AdminUserPage | null>(null)
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
+  const [role, setRole] = useState<AdminFilters['role']>('')
+  const [resume, setResume] = useState<AdminFilters['resume']>('')
+  const [sort, setSort] = useState<AdminFilters['sort']>('newest')
+  const [fetching, setFetching] = useState(true)
   const [page, setPage] = useState(1)
   const [busy, setBusy] = useState<number | null>(null)
   const [reload, setReload] = useState(0)
@@ -32,28 +36,47 @@ export default function AdminPage({ onSessionEnded }: { onSessionEnded: () => vo
   // Loads the numbers and the list; runs again after a search, a page change or an edit.
   useEffect(() => {
     let cancelled = false
-    Promise.all([adminApi.stats(), adminApi.users(query, page)])
+    Promise.all([adminApi.stats(), adminApi.users({ search: query, role, resume, sort }, page)])
       .then(([s, l]) => {
         if (cancelled) return
         setStats(s)
         setList(l)
       })
       .catch((e: unknown) => !cancelled && fail(e))
+      .finally(() => !cancelled && setFetching(false))
     return () => {
       cancelled = true
     }
-  }, [query, page, reload, fail])
+  }, [query, role, resume, sort, page, reload, fail])
 
-  const load = () => setReload((n) => n + 1)
+  /** Changing a filter shows the loading sign and goes back to page 1. */
+  function filter(change: () => void) {
+    setFetching(true)
+    setPage(1)
+    change()
+  }
+
+  const filtered = search !== '' || role !== '' || resume !== '' || sort !== 'newest'
+
+  const load = () => {
+    setFetching(true)
+    setReload((n) => n + 1)
+  }
 
   // Search a moment after the admin stops typing.
   useEffect(() => {
     const timer = setTimeout(() => {
-      setQuery(search.trim())
+      const next = search.trim()
+      // Same words as before (for example an extra space): nothing new to load.
+      if (next === query) {
+        setFetching(false)
+        return
+      }
+      setQuery(next)
       setPage(1)
-    }, 350)
+    }, 300)
     return () => clearTimeout(timer)
-  }, [search])
+  }, [search, query])
 
   async function changeRole(u: AdminUser, role: 'user' | 'admin') {
     if (role === u.role || !window.confirm(t.adminConfirmRole(u.name, t.adminRole[role]))) return
@@ -123,12 +146,78 @@ export default function AdminPage({ onSessionEnded }: { onSessionEnded: () => vo
           <input
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setFetching(true)
+              setSearch(e.target.value)
+            }}
             placeholder={t.adminSearch}
             aria-label={t.adminSearch}
             maxLength={100}
             className="h-11 w-full rounded-[10px] border border-line-strong bg-card px-3 text-sm sm:w-72"
           />
+        </div>
+
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+            {t.adminFilterRole}
+            <select
+              value={role}
+              onChange={(e) => filter(() => setRole(e.target.value as AdminFilters['role']))}
+              className="h-10 cursor-pointer rounded-[10px] border border-line-strong bg-card px-2 text-sm font-normal text-ink"
+            >
+              <option value="">{t.adminAll}</option>
+              <option value="user">{t.adminRole.user}</option>
+              <option value="admin">{t.adminRole.admin}</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+            {t.adminFilterResume}
+            <select
+              value={resume}
+              onChange={(e) => filter(() => setResume(e.target.value as AdminFilters['resume']))}
+              className="h-10 cursor-pointer rounded-[10px] border border-line-strong bg-card px-2 text-sm font-normal text-ink"
+            >
+              <option value="">{t.adminAll}</option>
+              <option value="yes">{t.adminResumeYes}</option>
+              <option value="no">{t.adminResumeNo}</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs font-semibold text-muted">
+            {t.adminFilterSort}
+            <select
+              value={sort}
+              onChange={(e) => filter(() => setSort(e.target.value as AdminFilters['sort']))}
+              className="h-10 cursor-pointer rounded-[10px] border border-line-strong bg-card px-2 text-sm font-normal text-ink"
+            >
+              {(['newest', 'oldest', 'name'] as const).map((s) => (
+                <option key={s} value={s}>
+                  {t.adminSort[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+          {filtered && (
+            <button
+              type="button"
+              onClick={() =>
+                filter(() => {
+                  setSearch('')
+                  setQuery('')
+                  setRole('')
+                  setResume('')
+                  setSort('newest')
+                })
+              }
+              className={SMALL_BUTTON}
+            >
+              {t.adminClear}
+            </button>
+          )}
+          {fetching && list && (
+            <span role="status" className="animate-pulse pb-2 text-sm text-muted">
+              {t.adminLoading}
+            </span>
+          )}
         </div>
 
         {!list ? (

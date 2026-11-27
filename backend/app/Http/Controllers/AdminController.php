@@ -33,13 +33,28 @@ class AdminController extends Controller
         $data = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
+            'role' => ['nullable', Rule::in(User::ROLES)],
+            'resume' => ['nullable', Rule::in(['yes', 'no'])],
+            'sort' => ['nullable', Rule::in(['newest', 'oldest', 'name'])],
         ]);
 
-        $query = User::query()->orderByDesc('created_at')->orderByDesc('id');
+        $query = User::query();
         if (filled($data['search'] ?? null)) {
             $term = '%'.mb_strtolower($data['search']).'%';
             $query->where(fn ($q) => $q->whereRaw('lower(name) like ?', [$term])->orWhereRaw('lower(email) like ?', [$term]));
         }
+        if (filled($data['role'] ?? null)) {
+            $query->where('role', $data['role']);
+        }
+        if (filled($data['resume'] ?? null)) {
+            $data['resume'] === 'yes' ? $query->whereNotNull('resume_path') : $query->whereNull('resume_path');
+        }
+
+        match ($data['sort'] ?? 'newest') {
+            'oldest' => $query->orderBy('created_at')->orderBy('id'),
+            'name' => $query->orderByRaw('lower(name)')->orderBy('id'),
+            default => $query->orderByDesc('created_at')->orderByDesc('id'),
+        };
 
         $page = $query->paginate(self::PER_PAGE, ['id', 'name', 'email', 'role', 'resume_path', 'created_at']);
 

@@ -61,6 +61,22 @@ class AdminApiTest extends TestCase
             ->assertJsonPath('users.0.email', 'juan@example.com');
     }
 
+    public function test_an_admin_can_filter_and_sort_users(): void
+    {
+        [, $admin] = $this->account('owner@example.com', 'admin');
+        [$juan] = $this->account('juan@example.com');
+        $this->account('ana@example.com');
+        $juan->forceFill(['resume_path' => 'resumes/juan.pdf'])->save();
+
+        $this->getJson('/api/admin/users?role=admin', $admin)->assertJsonPath('total', 1)->assertJsonPath('users.0.email', 'owner@example.com');
+        $this->getJson('/api/admin/users?role=user', $admin)->assertJsonPath('total', 2);
+        $this->getJson('/api/admin/users?resume=yes', $admin)->assertJsonPath('total', 1)->assertJsonPath('users.0.email', 'juan@example.com');
+        $this->getJson('/api/admin/users?resume=no', $admin)->assertJsonPath('total', 2);
+        $this->getJson('/api/admin/users?sort=name', $admin)->assertJsonPath('users.0.name', 'Ana');
+        $this->getJson('/api/admin/users?sort=oldest', $admin)->assertJsonPath('users.0.email', 'owner@example.com');
+        $this->getJson('/api/admin/users?role=boss', $admin)->assertUnprocessable();
+    }
+
     public function test_an_admin_can_change_a_role_but_not_their_own(): void
     {
         [$owner, $admin] = $this->account('owner@example.com', 'admin');
