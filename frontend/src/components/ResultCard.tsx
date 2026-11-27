@@ -4,6 +4,7 @@ import type { CheckResult, RiskLevel, Severity } from '../lib/types'
 import { useAiReview } from '../lib/use-ai-review'
 import AiOpinion from './AiOpinion'
 import type { View } from './Header'
+import InterviewCard from './InterviewCard'
 import JobChat from './JobChat'
 import JobFitCard from './JobFitCard'
 import NextSteps from './NextSteps'
@@ -182,6 +183,8 @@ export default function ResultCard({ result, onReset, onNavigate }: Props) {
           </ul>
         </div>
       )}
+
+      {result.review_id && level !== 'high' && <InterviewCard reviewId={result.review_id} onNavigate={onNavigate} />}
 
       {result.review_id && <JobChat reviewId={result.review_id} onNavigate={onNavigate} />}
 

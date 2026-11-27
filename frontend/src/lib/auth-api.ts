@@ -1,5 +1,5 @@
 import type { Strings } from './strings'
-import type { JobFit, ProfileFields, ResumeReview, User } from './types'
+import type { InterviewFeedback, InterviewQuestion, JobFit, ProfileFields, ResumeReview, User } from './types'
 
 const TOKEN_KEY = 'token'
 
@@ -255,4 +255,45 @@ export async function sendChat(messages: ChatMessage[], reviewId: string, lang: 
   if (res.status === 429) return { ok: false, code: 'limit' }
   if (res.status === 404) return { ok: false, code: 'expired' }
   return { ok: false, code: 'unavailable' }
+}
+
+export type InterviewProblem = 'expired' | 'unavailable' | 'network' | 'login' | 'limit'
+
+export type InterviewResult<T> = { ok: true; data: T } | { ok: false; code: InterviewProblem }
+
+async function interviewCall<T>(path: string, body: unknown): Promise<InterviewResult<T>> {
+  let res: Response
+  try {
+    res = await fetch(`/api/interview/${path}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${getToken() ?? ''}`,
+      },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    return { ok: false, code: 'network' }
+  }
+
+  if (res.ok) {
+    const data = await res.json().catch(() => null)
+    return data ? { ok: true, data: data as T } : { ok: false, code: 'unavailable' }
+  }
+  if (res.status === 401) return { ok: false, code: 'login' }
+  if (res.status === 404) return { ok: false, code: 'expired' }
+  if (res.status === 429) return { ok: false, code: 'limit' }
+  return { ok: false, code: 'unavailable' }
+}
+
+/** Five practice interview questions for a checked job. */
+export async function fetchInterviewQuestions(id: string): Promise<InterviewResult<InterviewQuestion[]>> {
+  const result = await interviewCall<{ questions: InterviewQuestion[] }>('questions', { id })
+  return result.ok ? { ok: true, data: result.data.questions } : result
+}
+
+/** A score and tips for one typed answer. */
+export function fetchInterviewFeedback(id: string, question: string, answer: string): Promise<InterviewResult<InterviewFeedback>> {
+  return interviewCall<InterviewFeedback>('feedback', { id, question, answer })
 }

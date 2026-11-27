@@ -26,6 +26,7 @@
 - **Job fit**: logged-in users can compare their saved profile with a checked job post and get a match score, what they already have, what is missing and tips to improve.
 - **Resume review and templates**: AI feedback on your profile (score, strengths, fixes, a better headline and summary), plus three resume designs you can download as a PDF.
 - **Ask about this job**: after a check, a chat box under the result lets logged-in users ask the AI about that job (is it safe, what to ask the recruiter, do I fit), in English or Taglish. It knows the job post, the red flags and the profile.
+- **Practice interview**: the AI writes 5 interview questions for the checked job (with a tip for each). Type your answer and get a score out of 10, what was good, what to fix and a better sample answer, then a final average.
 - **Screenshot input**: in-browser OCR (Tesseract.js), so images never leave your machine.
 - **Accounts and resume tools**: sign up, keep a profile, upload a resume (PDF) and auto-fill your profile from it.
 - **Browser extension**: reads the job post from your own browser, so sites like Indeed, Upwork and LinkedIn are not blocked.
@@ -106,6 +107,8 @@ Restart the backend after changing `.env`.
 | POST | `/api/me/resume/review` | AI feedback on the saved profile |
 | POST | `/api/job-fit` | Match the profile against a checked job (login required) |
 | POST | `/api/chat` | Ask the AI about a checked job (login required) |
+| POST | `/api/interview/questions` | Practice interview questions for a checked job (login required) |
+| POST | `/api/interview/feedback` | Score and tips for one typed answer (login required) |
 
 All public endpoints are rate limited.
 

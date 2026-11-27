@@ -106,3 +106,22 @@ export interface ResumeReview {
   headline: string | null
   about: string | null
 }
+
+/** One practice interview question for a checked job, with a hint on how to answer. */
+export interface InterviewQuestion {
+  question: Bilingual
+  tip: Bilingual
+}
+
+export type AnswerLevel = 'strong' | 'okay' | 'weak'
+
+/** The AI's feedback on one typed interview answer. */
+export interface InterviewFeedback {
+  /** 0 to 10. */
+  score: number
+  level: AnswerLevel
+  good: Bilingual[]
+  improve: Bilingual[]
+  /** A better answer, in the language the user answered in. */
+  sample: string
+}
