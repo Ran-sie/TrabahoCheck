@@ -18,6 +18,17 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    /** Every role a user can have. "role" is not fillable, so forms cannot change it. */
+    public const ROLES = ['user', 'admin'];
+
+    /** New users are normal users until the owner says otherwise. */
+    protected $attributes = ['role' => 'user'];
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
     /**
      * Get the attributes that should be cast.
      *

@@ -87,6 +87,7 @@ class AuthController extends Controller
         return [
             'name' => $user->name,
             'email' => $user->email,
+            'role' => $user->role ?? 'user',
             'phone' => $user->phone,
             'location' => $user->location,
             'headline' => $user->headline,

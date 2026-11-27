@@ -69,6 +69,8 @@ export interface ProfileFields {
 }
 
 export interface User extends ProfileFields {
+  /** "admin" only for the site owner. */
+  role: 'user' | 'admin'
   resume: Resume | null
 }
 
