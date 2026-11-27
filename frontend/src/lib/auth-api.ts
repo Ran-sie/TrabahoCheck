@@ -228,10 +228,10 @@ export interface ChatMessage {
   content: string
 }
 
-export type ChatResult = { ok: true; reply: string } | { ok: false; code: 'unavailable' | 'network' | 'login' | 'limit' }
+export type ChatResult = { ok: true; reply: string } | { ok: false; code: 'unavailable' | 'network' | 'login' | 'limit' | 'expired' }
 
-/** Sends the chat so far (the last few messages) and gets the assistant's answer. */
-export async function sendChat(messages: ChatMessage[], reviewId: string | null, lang: string): Promise<ChatResult> {
+/** Sends a question about a checked job, with the chat so far, and gets the AI's answer. */
+export async function sendChat(messages: ChatMessage[], reviewId: string, lang: string): Promise<ChatResult> {
   let res: Response
   try {
     res = await fetch('/api/chat', {
@@ -253,5 +253,6 @@ export async function sendChat(messages: ChatMessage[], reviewId: string | null,
   }
   if (res.status === 401) return { ok: false, code: 'login' }
   if (res.status === 429) return { ok: false, code: 'limit' }
+  if (res.status === 404) return { ok: false, code: 'expired' }
   return { ok: false, code: 'unavailable' }
 }

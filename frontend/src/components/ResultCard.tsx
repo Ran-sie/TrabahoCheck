@@ -4,6 +4,7 @@ import type { CheckResult, RiskLevel, Severity } from '../lib/types'
 import { useAiReview } from '../lib/use-ai-review'
 import AiOpinion from './AiOpinion'
 import type { View } from './Header'
+import JobChat from './JobChat'
 import JobFitCard from './JobFitCard'
 import NextSteps from './NextSteps'
 
@@ -181,6 +182,8 @@ export default function ResultCard({ result, onReset, onNavigate }: Props) {
           </ul>
         </div>
       )}
+
+      {result.review_id && <JobChat reviewId={result.review_id} onNavigate={onNavigate} />}
 
       <p className="text-sm leading-normal text-muted">{t.disclaimer}</p>
 

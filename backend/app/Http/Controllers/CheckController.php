@@ -78,7 +78,7 @@ class CheckController extends Controller
     }
 
     /**
-     * Keeps the post for ten minutes so the AI step can read it without the
+     * Keeps the post for an hour so the AI step can read it without the
      * browser sending it again. Nothing is written to the database.
      *
      * @param  array<string, mixed>  $result
@@ -92,7 +92,7 @@ class CheckController extends Controller
             'score' => $result['score'],
             'critical' => $result['critical'],
             'flags' => array_column($result['flags'], 'title'),
-        ], now()->addMinutes(10));
+        ], now()->addHour());
 
         return $id;
     }
