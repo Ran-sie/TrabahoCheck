@@ -4,7 +4,6 @@ import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
 import type { FitLevel } from '../lib/types'
 import type { View } from './Header'
-import { IconBadge } from './Icon'
 
 const COLORS: Record<FitLevel, { color: string; tint: string }> = {
   strong: { color: 'var(--ok)', tint: 'var(--ok-tint)' },
@@ -149,13 +148,7 @@ export default function JobFitCard({ reviewId, onNavigate }: Props) {
   }
 
   return (
-    <section aria-labelledby="fit-title" className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5">
-      <div className="flex items-center gap-2.5">
-        <IconBadge name="briefcase" size={36} />
-        <h2 id="fit-title" className="text-base font-bold">
-          {t.fitTitle}
-        </h2>
-      </div>
+    <section aria-label={t.fitTitle} className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5">
       {body}
     </section>
   )

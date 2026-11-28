@@ -3,8 +3,9 @@ import { useLang } from '../lib/lang-context'
 import type { CheckResult, RiskLevel, Severity } from '../lib/types'
 import { useAiReview } from '../lib/use-ai-review'
 import AiOpinion from './AiOpinion'
+import Drawer from './Drawer'
 import type { View } from './Header'
-import Icon, { type IconName } from './Icon'
+import Icon, { IconBadge, type IconName } from './Icon'
 import InterviewCard from './InterviewCard'
 import JobChat from './JobChat'
 import JobFitCard from './JobFitCard'
@@ -21,6 +22,8 @@ const SEVERITY: Record<Severity, { color: string; tint: string }> = {
   medium: { color: 'var(--warn)', tint: 'var(--warn-tint)' },
   low: { color: 'var(--soft)', tint: 'var(--subtle)' },
 }
+
+type Tool = 'fit' | 'interview' | 'chat'
 
 const CARD = 'flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5 sm:p-6'
 const BUTTON =
@@ -39,6 +42,7 @@ export default function ResultCard({ result, onReset, onNavigate }: Props) {
   const { lang, t } = useLang()
   const [copied, setCopied] = useState(false)
   const [warned, setWarned] = useState(false)
+  const [tool, setTool] = useState<Tool | null>(null)
 
   // The AI leads when it answers. If it is off or fails, the rule result stands in.
   const ai = useAiReview(result.review_id)
@@ -48,6 +52,24 @@ export default function ResultCard({ result, onReset, onNavigate }: Props) {
   const s = COLORS[level]
   const label = t.risk[level]
   const firstDomain = result.company[0]
+  const reviewId = result.review_id
+
+  // The job tools open in a side panel. Fit and interview are hidden for likely scams.
+  const tools: { id: Tool; icon: IconName; title: string; text: string; button: string; primary: boolean }[] = [
+    ...(ai.review && level !== 'high'
+      ? [{ id: 'fit' as const, icon: 'briefcase' as const, title: t.fitTitle, text: t.fitText, button: t.fitOpen, primary: true }]
+      : []),
+    ...(level !== 'high'
+      ? [{ id: 'interview' as const, icon: 'mic' as const, title: t.ivTitle, text: t.ivShort, button: t.ivOpen, primary: false }]
+      : []),
+    { id: 'chat', icon: 'chat', title: t.chatTitle, text: t.chatShort, button: t.chatOpen, primary: level === 'high' },
+  ]
+
+  /** Leaving the page from inside a panel closes the panel first. */
+  function go(view: View) {
+    setTool(null)
+    onNavigate(view)
+  }
 
   async function copyResult() {
     const lines = [
@@ -244,15 +266,43 @@ export default function ResultCard({ result, onReset, onNavigate }: Props) {
           <p className="text-[13px] leading-normal text-muted">{t.disclaimer}</p>
         </div>
 
-        {result.review_id && (
-          <aside aria-label={t.toolsTitle} className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+        {reviewId && (
+          <aside aria-label={t.toolsTitle} className="flex min-w-0 flex-[1_1_320px] flex-col gap-3 lg:sticky lg:top-24">
             <p className="text-[13px] font-bold tracking-[0.08em] text-muted uppercase">{t.toolsTitle}</p>
-            {ai.review && level !== 'high' && <JobFitCard reviewId={result.review_id} onNavigate={onNavigate} />}
-            {level !== 'high' && <InterviewCard reviewId={result.review_id} onNavigate={onNavigate} />}
-            <JobChat reviewId={result.review_id} onNavigate={onNavigate} />
+            {tools.map((x) => (
+              <div key={x.id} className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-4">
+                <div className="flex items-start gap-3">
+                  <IconBadge name={x.icon} size={40} />
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <h3 className="text-[15px] font-bold">{x.title}</h3>
+                    <p className="text-[13px] leading-snug text-soft">{x.text}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTool(x.id)}
+                  aria-haspopup="dialog"
+                  className={`flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] text-sm font-semibold ${
+                    x.primary ? 'bg-brand text-white hover:bg-brand-hover' : 'border border-line-strong bg-card hover:bg-subtle'
+                  }`}
+                >
+                  {x.button}
+                  <Icon name="arrow" size={16} />
+                </button>
+              </div>
+            ))}
           </aside>
         )}
       </div>
+
+      {reviewId &&
+        tools.map((x) => (
+          <Drawer key={x.id} open={tool === x.id} title={x.title} icon={x.icon} closeLabel={t.closePanel} onClose={() => setTool(null)}>
+            {x.id === 'fit' && <JobFitCard reviewId={reviewId} onNavigate={go} />}
+            {x.id === 'interview' && <InterviewCard reviewId={reviewId} onNavigate={go} />}
+            {x.id === 'chat' && <JobChat reviewId={reviewId} onNavigate={go} />}
+          </Drawer>
+        ))}
     </section>
   )
 }

@@ -426,6 +426,12 @@ const en = {
   logoutText: 'Are you sure you want to log out? You can log back in any time.',
   logoutUnsaved: 'You have unsaved changes. If you log out now, they will be lost.',
   cancel: 'Cancel',
+  closePanel: 'Close',
+  fitOpen: 'Check my fit',
+  ivShort: '5 questions for this job. Type your answers and get a score and tips.',
+  ivOpen: 'Start practice',
+  chatShort: 'Ask anything about this post: safety, the recruiter, or your fit.',
+  chatOpen: 'Ask the AI',
 }
 
 export type Strings = typeof en
@@ -851,6 +857,12 @@ const tl: Strings = {
   logoutText: 'Sigurado ka bang gusto mong mag-log out? Puwede kang mag-log in ulit kahit kailan.',
   logoutUnsaved: 'May mga pagbabago kang hindi pa naka-save. Kung mag-log out ka ngayon, mawawala ang mga ito.',
   cancel: 'Kanselahin',
+  closePanel: 'Isara',
+  fitOpen: 'Tingnan kung bagay ako',
+  ivShort: '5 tanong para sa trabahong ito. I-type ang sagot mo at makakuha ng score at tips.',
+  ivOpen: 'Simulan ang practice',
+  chatShort: 'Magtanong tungkol sa post na ito: kaligtasan, ang recruiter, o kung bagay ka.',
+  chatOpen: 'Magtanong sa AI',
 }
 
 export const STRINGS = { en, tl }

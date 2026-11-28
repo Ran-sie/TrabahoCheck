@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
 import type { AnswerLevel, InterviewFeedback, InterviewQuestion } from '../lib/types'
 import type { View } from './Header'
-import Icon, { IconBadge } from './Icon'
+import Icon from './Icon'
 
 const COLORS: Record<AnswerLevel, { color: string; tint: string }> = {
   strong: { color: 'var(--ok)', tint: 'var(--ok-tint)' },
@@ -241,13 +241,7 @@ export default function InterviewCard({ reviewId, onNavigate }: Props) {
   }
 
   return (
-    <section aria-labelledby="interview" className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5">
-      <div className="flex items-center gap-2.5">
-        <IconBadge name="mic" size={36} />
-        <h2 id="interview" className="text-base font-bold">
-          {t.ivTitle}
-        </h2>
-      </div>
+    <section aria-label={t.ivTitle} className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5">
       {body}
       {problem && (
         <p role="alert" className="rounded-[10px] bg-warn-tint px-3 py-2 text-sm text-warn">

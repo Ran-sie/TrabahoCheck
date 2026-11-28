@@ -3,7 +3,7 @@ import { sendChat, type ChatMessage } from '../lib/auth-api'
 import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
 import type { View } from './Header'
-import Icon, { IconBadge } from './Icon'
+import Icon from './Icon'
 
 const MAX_CHARS = 1000
 
@@ -95,7 +95,7 @@ export default function JobChat({ reviewId, onNavigate }: Props) {
             </div>
           </div>
         ) : (
-          <div ref={listRef} className="flex max-h-[420px] flex-col gap-3 overflow-y-auto rounded-[10px] bg-page p-3" aria-live="polite">
+          <div ref={listRef} className="flex max-h-[55dvh] flex-col gap-3 overflow-y-auto rounded-[10px] bg-page p-3" aria-live="polite">
             {messages.map((m, i) => (
               <div
                 key={i}
@@ -175,13 +175,7 @@ export default function JobChat({ reviewId, onNavigate }: Props) {
   }
 
   return (
-    <section aria-labelledby="job-chat" className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5">
-      <div className="flex items-center gap-2.5">
-        <IconBadge name="chat" size={36} />
-        <h2 id="job-chat" className="text-base font-bold">
-          {t.chatTitle}
-        </h2>
-      </div>
+    <section aria-label={t.chatTitle} className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5">
       {body}
     </section>
   )
