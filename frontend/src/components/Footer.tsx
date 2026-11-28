@@ -1,7 +1,7 @@
 import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
 import type { View } from './Header'
-import Logo from './Logo'
+import Logo, { Wordmark } from './Logo'
 
 const YEAR = new Date().getFullYear()
 const LINK = 'min-h-10 cursor-pointer text-left text-sm text-soft hover:text-ink hover:underline'
@@ -27,7 +27,7 @@ export default function Footer({ onNavigate, onSection }: Props) {
           <div className="flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
               <Logo size={28} />
-              <span className="text-[17px] font-bold tracking-tight">TrabahoCheck</span>
+              <Wordmark className="text-[17px]" />
             </div>
             <p className="max-w-xs text-sm leading-relaxed text-soft">{t.footerAbout}</p>
           </div>

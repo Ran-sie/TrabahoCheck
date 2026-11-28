@@ -3,7 +3,7 @@ import { useLang } from '../lib/lang-context'
 import type { Origin } from '../lib/theme'
 import type { Lang } from '../lib/types'
 import Icon from './Icon'
-import Logo from './Logo'
+import Logo, { Wordmark } from './Logo'
 
 export type View = 'check' | 'login' | 'register' | 'profile' | 'admin'
 
@@ -33,7 +33,7 @@ export default function Header({ view, dark, onToggleTheme, onNavigate, onSectio
     <header className="flex flex-wrap items-center gap-x-8 gap-y-2 py-3">
       <button type="button" onClick={() => onNavigate('check')} aria-label={t.back} className="flex flex-none cursor-pointer items-center gap-2.5">
         <Logo />
-        <span className="text-lg font-bold tracking-tight">TrabahoCheck</span>
+        <Wordmark className="text-lg" />
       </button>
 
       <nav aria-label={t.navLabel} className="order-3 flex w-full flex-wrap gap-x-5 sm:order-none sm:w-auto sm:flex-1">
