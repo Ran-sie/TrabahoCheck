@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
 import type { ProfileFields, User } from '../lib/types'
 import ChipInput from './ChipInput'
+import ConfirmDialog from './ConfirmDialog'
 import Icon from './Icon'
 import { EducationList, ExperienceList } from './ProfileLists'
 import ResumeCard from './ResumeCard'
@@ -45,6 +46,7 @@ export default function ProfilePage({ onSessionEnded }: { onSessionEnded: () => 
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [filled, setFilled] = useState<FieldName[]>([])
+  const [askLogout, setAskLogout] = useState(false)
 
   function set<K extends keyof ProfileFields>(key: K, value: ProfileFields[K]) {
     setDraft((d) => ({ ...d, [key]: value }))
@@ -209,7 +211,7 @@ export default function ProfilePage({ onSessionEnded }: { onSessionEnded: () => 
             </div>
           ))}
           <div className="mx-1 my-1.5 h-px bg-line-soft" />
-          <button type="button" onClick={logOut} className={`${SIDE} text-danger hover:text-danger`}>
+          <button type="button" onClick={() => setAskLogout(true)} className={`${SIDE} text-danger hover:text-danger`}>
             {t.logout}
           </button>
         </nav>
@@ -347,7 +349,7 @@ export default function ProfilePage({ onSessionEnded }: { onSessionEnded: () => 
                 </button>
                 <button
                   type="button"
-                  onClick={logOut}
+                  onClick={() => setAskLogout(true)}
                   className="h-11 cursor-pointer rounded-[10px] px-3 text-sm font-semibold text-white/80 hover:bg-white/10 hover:text-white md:hidden"
                 >
                   {t.logout}
@@ -362,6 +364,21 @@ export default function ProfilePage({ onSessionEnded }: { onSessionEnded: () => 
           <div id="p-templates" className="scroll-mt-24">
             <ResumeTemplates data={draft} />
           </div>
+
+          <ConfirmDialog
+            open={askLogout}
+            icon="logout"
+            danger={dirty}
+            title={t.logoutTitle}
+            message={dirty ? t.logoutUnsaved : t.logoutText}
+            confirmLabel={t.logout}
+            cancelLabel={t.cancel}
+            onCancel={() => setAskLogout(false)}
+            onConfirm={() => {
+              setAskLogout(false)
+              logOut()
+            }}
+          />
         </div>
       </div>
     </div>

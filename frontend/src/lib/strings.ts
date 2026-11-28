@@ -422,6 +422,10 @@ const en = {
   adminActions: 'Actions',
   adminUploaded: 'Uploaded',
   adminNone: 'None',
+  logoutTitle: 'Log out?',
+  logoutText: 'Are you sure you want to log out? You can log back in any time.',
+  logoutUnsaved: 'You have unsaved changes. If you log out now, they will be lost.',
+  cancel: 'Cancel',
 }
 
 export type Strings = typeof en
@@ -843,6 +847,10 @@ const tl: Strings = {
   adminActions: 'Mga aksyon',
   adminUploaded: 'Naka-upload',
   adminNone: 'Wala',
+  logoutTitle: 'Mag-log out?',
+  logoutText: 'Sigurado ka bang gusto mong mag-log out? Puwede kang mag-log in ulit kahit kailan.',
+  logoutUnsaved: 'May mga pagbabago kang hindi pa naka-save. Kung mag-log out ka ngayon, mawawala ang mga ito.',
+  cancel: 'Kanselahin',
 }
 
 export const STRINGS = { en, tl }

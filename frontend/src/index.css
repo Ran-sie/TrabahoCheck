@@ -108,3 +108,31 @@ body {
     animation: none;
   }
 }
+
+/* "Are you sure?" box: fades and lifts in. */
+.confirm-dialog[open] {
+  animation: dialog-in 180ms ease-out;
+}
+.confirm-dialog[open]::backdrop {
+  animation: backdrop-in 180ms ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog[open],
+  .confirm-dialog[open]::backdrop {
+    animation: none;
+  }
+}
