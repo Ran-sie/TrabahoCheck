@@ -5,7 +5,7 @@ import { buildResumePdf, saveBlob } from '../lib/resume-pdf'
 import type { ProfileFields } from '../lib/types'
 
 const BUTTON =
-  'h-11 cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-page disabled:cursor-not-allowed disabled:opacity-50'
+  'h-11 cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50'
 
 /** Phones often cannot show a PDF inside a page; they get a button that opens it instead. */
 const CAN_SHOW_PDF = typeof navigator === 'undefined' || navigator.pdfViewerEnabled !== false
@@ -48,7 +48,7 @@ export default function ResumeTemplates({ data }: { data: ProfileFields }) {
   }, [key, template, t, ready])
 
   return (
-    <section aria-labelledby="templates" className="flex flex-col gap-4 rounded-2xl border border-line bg-card p-4 sm:p-6">
+    <section aria-labelledby="templates" className="flex flex-col gap-4 rounded-2xl border border-line-soft bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-1">
         <h2 id="templates" className="text-lg font-bold tracking-tight">
           {t.tplTitle}
@@ -69,7 +69,7 @@ export default function ResumeTemplates({ data }: { data: ProfileFields }) {
                 aria-checked={template === name}
                 onClick={() => setTemplate(name)}
                 className={`flex h-auto cursor-pointer flex-col items-start rounded-[10px] border px-4 py-2 text-left ${
-                  template === name ? 'border-brand bg-brand text-white' : 'border-line-strong bg-card hover:bg-page'
+                  template === name ? 'border-brand bg-brand text-white' : 'border-line-strong bg-card hover:bg-subtle'
                 }`}
               >
                 <span className="text-sm font-semibold">{t.tplNames[name]}</span>

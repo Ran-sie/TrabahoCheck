@@ -7,7 +7,7 @@ const MAX_BYTES = 2 * 1024 * 1024
 const OK_EXTENSIONS = /\.(pdf|docx)$/i
 
 const BUTTON =
-  'h-11 cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-page disabled:cursor-not-allowed disabled:opacity-50'
+  'h-11 cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50'
 
 function formatSize(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
@@ -74,7 +74,7 @@ export default function ResumeCard({ onSessionEnded, onAutofill }: Props) {
   return (
     <section
       aria-labelledby="resume-title"
-      className="flex flex-col gap-4 rounded-2xl border border-line bg-card p-4 sm:p-6"
+      className="flex flex-col gap-4 rounded-2xl border border-line-soft bg-card p-5 sm:p-6"
     >
       <div className="flex flex-col gap-1">
         <h2 id="resume-title" className="text-xl font-bold tracking-tight">

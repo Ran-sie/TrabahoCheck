@@ -3,6 +3,7 @@ import { sendChat, type ChatMessage } from '../lib/auth-api'
 import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
 import type { View } from './Header'
+import Icon, { IconBadge } from './Icon'
 
 const MAX_CHARS = 1000
 
@@ -67,7 +68,7 @@ export default function JobChat({ reviewId, onNavigate }: Props) {
         <button
           type="button"
           onClick={() => onNavigate('login')}
-          className="h-11 w-fit cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-page"
+          className="h-11 w-full cursor-pointer rounded-[10px] bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover"
         >
           {t.login}
         </button>
@@ -86,7 +87,7 @@ export default function JobChat({ reviewId, onNavigate }: Props) {
                   type="button"
                   disabled={sending || expired}
                   onClick={() => void ask(s)}
-                  className="cursor-pointer rounded-full border border-line-strong bg-card px-3 py-1.5 text-left text-sm hover:bg-page disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer rounded-full border border-line-strong bg-card px-3 py-1.5 text-left text-[13px] hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {s}
                 </button>
@@ -144,10 +145,12 @@ export default function JobChat({ reviewId, onNavigate }: Props) {
             />
             <button
               type="submit"
+              aria-label={t.chatSend}
+              title={t.chatSend}
               disabled={sending || draft.trim() === ''}
-              className="h-11 cursor-pointer rounded-[10px] bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-[10px] bg-brand text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {t.chatSend}
+              <Icon name="send" size={18} />
             </button>
           </form>
         )}
@@ -172,10 +175,13 @@ export default function JobChat({ reviewId, onNavigate }: Props) {
   }
 
   return (
-    <section aria-labelledby="job-chat" className="flex flex-col gap-3 rounded-[10px] border border-line p-4">
-      <h2 id="job-chat" className="text-base font-semibold">
-        💬 {t.chatTitle}
-      </h2>
+    <section aria-labelledby="job-chat" className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5">
+      <div className="flex items-center gap-2.5">
+        <IconBadge name="chat" size={36} />
+        <h2 id="job-chat" className="text-base font-bold">
+          {t.chatTitle}
+        </h2>
+      </div>
       {body}
     </section>
   )

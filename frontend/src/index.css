@@ -21,6 +21,9 @@
   --warn-tint: #fdf5e6;
   --ok: #1e6b3a;
   --ok-tint: #edf6f0;
+  --brand-tint: #e8eefa;
+  --subtle: #f1f0ea;
+  --line-soft: #e4e2da;
 }
 
 .dark {
@@ -42,6 +45,9 @@
   --warn-tint: #3a2d15;
   --ok: #6fd197;
   --ok-tint: #15301f;
+  --brand-tint: #1d2944;
+  --subtle: #25272b;
+  --line-soft: #2c2e33;
 }
 
 @theme inline {
@@ -62,6 +68,9 @@
   --color-warn-tint: var(--warn-tint);
   --color-ok: var(--ok);
   --color-ok-tint: var(--ok-tint);
+  --color-brand-tint: var(--brand-tint);
+  --color-subtle: var(--subtle);
+  --color-line-soft: var(--line-soft);
 }
 
 body {

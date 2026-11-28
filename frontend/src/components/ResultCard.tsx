@@ -4,22 +4,30 @@ import type { CheckResult, RiskLevel, Severity } from '../lib/types'
 import { useAiReview } from '../lib/use-ai-review'
 import AiOpinion from './AiOpinion'
 import type { View } from './Header'
+import Icon, { type IconName } from './Icon'
 import InterviewCard from './InterviewCard'
 import JobChat from './JobChat'
 import JobFitCard from './JobFitCard'
 import NextSteps from './NextSteps'
 
-const COLORS: Record<RiskLevel, { color: string; tint: string }> = {
-  high: { color: 'var(--danger)', tint: 'var(--danger-tint)' },
-  medium: { color: 'var(--warn)', tint: 'var(--warn-tint)' },
-  low: { color: 'var(--ok)', tint: 'var(--ok-tint)' },
+const COLORS: Record<RiskLevel, { color: string; tint: string; icon: IconName }> = {
+  high: { color: 'var(--danger)', tint: 'var(--danger-tint)', icon: 'warning' },
+  medium: { color: 'var(--warn)', tint: 'var(--warn-tint)', icon: 'warning' },
+  low: { color: 'var(--ok)', tint: 'var(--ok-tint)', icon: 'check' },
 }
 
-const SEVERITY_COLOR: Record<Severity, string> = {
-  high: 'var(--danger)',
-  medium: 'var(--warn)',
-  low: 'var(--muted)',
+const SEVERITY: Record<Severity, { color: string; tint: string }> = {
+  high: { color: 'var(--danger)', tint: 'var(--danger-tint)' },
+  medium: { color: 'var(--warn)', tint: 'var(--warn-tint)' },
+  low: { color: 'var(--soft)', tint: 'var(--subtle)' },
 }
+
+const CARD = 'flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5 sm:p-6'
+const BUTTON =
+  'h-11 cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-subtle'
+
+/** Circle around the score: the coloured part is the risk. */
+const RING = 2 * Math.PI * 72
 
 interface Props {
   result: CheckResult
@@ -34,10 +42,12 @@ export default function ResultCard({ result, onReset, onNavigate }: Props) {
 
   // The AI leads when it answers. If it is off or fails, the rule result stands in.
   const ai = useAiReview(result.review_id)
+  const loading = ai.status === 'loading'
   const score = ai.review ? ai.review.final.score : result.score
   const level = ai.review ? ai.review.final.level : result.level
   const s = COLORS[level]
   const label = t.risk[level]
+  const firstDomain = result.company[0]
 
   async function copyResult() {
     const lines = [
@@ -73,146 +83,174 @@ export default function ResultCard({ result, onReset, onNavigate }: Props) {
   }
 
   return (
-    <section
-      aria-live="polite"
-      className="mt-6 flex flex-col gap-5 rounded-2xl border border-line bg-card p-4 sm:p-6"
-    >
-      <div className="text-sm font-semibold text-muted">{t.result}</div>
-
-      {ai.status === 'loading' ? (
-        <div className="flex flex-col gap-3" role="status">
-          <div className="animate-pulse text-[56px] leading-none font-bold tracking-tight text-muted">…</div>
-          <p className="animate-pulse text-base text-muted">{t.aiLoading}</p>
-          <div className="h-3 overflow-hidden rounded-full bg-track" />
+    <section aria-live="polite" aria-labelledby="result-title" className="mt-8 flex flex-col gap-6">
+      <div
+        className="flex flex-col items-start gap-6 rounded-[20px] border bg-card p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8"
+        style={{ borderColor: loading ? 'var(--line-soft)' : s.tint }}
+      >
+        <div className="relative h-[168px] w-[168px] flex-none self-center sm:self-auto">
+          <svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true" className={loading ? 'animate-pulse' : undefined}>
+            <circle cx="84" cy="84" r="72" fill="none" stroke="var(--track)" strokeWidth="16" />
+            {!loading && (
+              <circle
+                cx="84"
+                cy="84"
+                r="72"
+                fill="none"
+                stroke={s.color}
+                strokeWidth="16"
+                strokeLinecap="round"
+                strokeDasharray={`${(Math.max(score, 1) / 100) * RING} ${RING}`}
+                transform="rotate(-90 84 84)"
+              />
+            )}
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <div className="text-[44px] leading-none font-extrabold tracking-[-0.04em]" style={{ color: loading ? 'var(--muted)' : s.color }}>
+              {loading ? '…' : `${score}%`}
+            </div>
+            <div className="mt-1 text-xs font-semibold text-muted">{t.riskWord}</div>
+          </div>
         </div>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-baseline gap-4">
-            <div className="text-[56px] leading-none font-bold tracking-tight" style={{ color: s.color }}>
-              {score}%
-            </div>
-            <div className="text-xl font-semibold" style={{ color: s.color }}>
-              {label}
-            </div>
-          </div>
 
-          <div className="h-3 overflow-hidden rounded-full bg-track">
-            <div className="h-full rounded-full" style={{ width: `${score}%`, background: s.color }} />
-          </div>
-
-          {ai.review && <p className="-mt-2 text-xs text-muted">{t.mainByAi}</p>}
-
-          <div
-            className="rounded-[10px] px-4 py-3 text-base leading-snug font-semibold"
-            style={{ background: s.tint, color: s.color }}
-          >
-            {t.verdict[level]}
-          </div>
-        </>
-      )}
-
-      {ai.review && <AiOpinion review={ai.review} />}
-
-      {result.review_id && ai.review && level !== 'high' && (
-        <JobFitCard reviewId={result.review_id} onNavigate={onNavigate} />
-      )}
-
-      {result.flags.length === 0 && <p className="text-base text-soft">{t.noFlags}</p>}
-
-      {result.flags.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold">{t.whyTitle(result.flags.length)}</h2>
-          {result.flags.map((flag) => {
-            const color = SEVERITY_COLOR[flag.severity]
-            const title = lang === 'tl' ? flag.tl.title : flag.title
-            const detail = lang === 'tl' ? flag.tl.detail : flag.detail
-            return (
+        <div className="flex min-w-0 flex-1 flex-col gap-3.5">
+          {loading ? (
+            <>
+              <div className="text-sm font-semibold text-muted">{t.result}</div>
+              <p role="status" className="animate-pulse text-base text-muted">
+                {t.aiLoading}
+              </p>
+            </>
+          ) : (
+            <>
               <div
-                key={flag.title}
-                className="flex items-start gap-3 rounded-[10px] px-4 py-3"
-                style={{ background: s.tint }}
+                className="flex w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold"
+                style={{ background: s.tint, color: s.color }}
               >
-                <div className="mt-2 h-2 w-2 flex-none rounded-full" style={{ background: color }} />
-                <div className="flex flex-col gap-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="text-base font-semibold">{title}</div>
-                    <span
-                      className="rounded-full border px-2 py-0.5 text-xs font-semibold"
-                      style={{ color, borderColor: color }}
-                    >
-                      {t.severity[flag.severity]}
-                    </span>
-                  </div>
-                  <div className="text-sm leading-normal text-soft">{detail}</div>
-                  {flag.evidence && (
-                    <div className="text-sm text-muted">
-                      {t.weSaw} <span className="font-medium text-ink">“{flag.evidence}”</span>
-                    </div>
-                  )}
-                </div>
+                <Icon name={s.icon} size={16} strokeWidth={2.5} />
+                {t.levelShort[level]}
               </div>
-            )
-          })}
+              <h2 id="result-title" className="text-2xl leading-tight font-extrabold tracking-tight sm:text-[30px]">
+                {t.verdictTitle[level]}
+              </h2>
+              <p className="text-base leading-relaxed text-soft">
+                {t.verdict[level]} {ai.review && <span className="text-muted">{t.mainByAi}</span>}
+              </p>
+              <ul className="flex flex-wrap gap-2 text-[13px] font-semibold">
+                <li
+                  className="rounded-[10px] px-3 py-2"
+                  style={
+                    result.flags.length === 0
+                      ? { background: 'var(--ok-tint)', color: 'var(--ok)' }
+                      : { background: SEVERITY[result.flags[0].severity].tint, color: SEVERITY[result.flags[0].severity].color }
+                  }
+                >
+                  {t.factFlags(result.flags.length)}
+                </li>
+                {result.positives.length > 0 && <li className="rounded-[10px] bg-ok-tint px-3 py-2 text-ok">{t.factGood(result.positives.length)}</li>}
+                {firstDomain && (
+                  <li className="rounded-[10px] bg-subtle px-3 py-2 text-soft">
+                    {firstDomain.domain}: {t.companyAge(firstDomain.age_days, firstDomain.exists)}
+                  </li>
+                )}
+              </ul>
+            </>
+          )}
         </div>
-      )}
+      </div>
 
-      <NextSteps level={level} />
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-4">
+          {ai.review && <AiOpinion review={ai.review} />}
 
-      {result.positives.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h2 className="text-base font-semibold">{t.goodSigns}</h2>
-          <ul className="flex flex-col gap-1 rounded-[10px] bg-ok-tint px-4 py-3 text-sm text-ok">
-            {result.positives.map((p) => (
-              <li key={p.en}>✓ {p[lang]}</li>
-            ))}
-          </ul>
+          <div className={CARD}>
+            <h2 className="text-lg font-bold">{t.flagsTitle(result.flags.length)}</h2>
+            {result.flags.length === 0 && <p className="text-sm text-soft">{t.noFlags}</p>}
+            {result.flags.map((flag) => {
+              const sev = SEVERITY[flag.severity]
+              const title = lang === 'tl' ? flag.tl.title : flag.title
+              const detail = lang === 'tl' ? flag.tl.detail : flag.detail
+              return (
+                <div key={flag.title} className="flex gap-3.5 rounded-xl p-4" style={{ background: sev.tint }}>
+                  <span className="mt-0.5 flex-none" style={{ color: sev.color }}>
+                    <Icon name="warning" />
+                  </span>
+                  <div className="flex min-w-0 flex-col gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="text-[15px] font-bold">{title}</div>
+                      <span className="rounded-full bg-card px-2 py-0.5 text-xs font-bold" style={{ color: sev.color }}>
+                        {t.severity[flag.severity]}
+                      </span>
+                    </div>
+                    <div className="text-sm leading-normal text-soft">{detail}</div>
+                    {flag.evidence && (
+                      <div className="text-[13px] text-muted">
+                        {t.weSaw} <span className="font-semibold break-words text-ink">“{flag.evidence}”</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          <NextSteps level={level} />
+
+          {(result.positives.length > 0 || result.company.length > 0) && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {result.positives.length > 0 && (
+                <div className={CARD}>
+                  <h2 className="text-base font-bold">{t.goodSigns}</h2>
+                  <ul className="flex flex-col gap-1.5 text-sm text-ok">
+                    {result.positives.map((p) => (
+                      <li key={p.en} className="flex gap-2">
+                        <Icon name="check" size={18} strokeWidth={2.5} className="mt-px flex-none" />
+                        {p[lang]}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {result.company.length > 0 && (
+                <div className={CARD}>
+                  <h2 className="text-base font-bold">{t.companyTitle}</h2>
+                  <ul className="flex flex-col gap-1.5 text-sm">
+                    {result.company.map((c) => (
+                      <li key={c.domain} className="flex flex-wrap justify-between gap-x-3">
+                        <span className="font-semibold break-all">{c.domain}</span>
+                        <span className="text-soft">{t.companyAge(c.age_days, c.exists)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-[13px] text-muted">{t.companyHint}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={onReset} className={BUTTON}>
+              {t.checkAnother}
+            </button>
+            <button type="button" onClick={copyResult} className={BUTTON}>
+              {copied ? t.copied : t.copyResult}
+            </button>
+            {level !== 'low' && (
+              <button type="button" onClick={copyWarning} className={BUTTON}>
+                {warned ? t.copied : t.copyWarning}
+              </button>
+            )}
+          </div>
+          <p className="text-[13px] leading-normal text-muted">{t.disclaimer}</p>
         </div>
-      )}
 
-      {result.company.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <h2 className="text-base font-semibold">{t.companyTitle}</h2>
-          <p className="text-sm text-muted">{t.companyHint}</p>
-          <ul className="flex flex-col gap-1 rounded-[10px] border border-line px-4 py-3 text-sm">
-            {result.company.map((c) => (
-              <li key={c.domain} className="flex flex-wrap justify-between gap-x-4">
-                <span className="font-medium">{c.domain}</span>
-                <span className="text-soft">{t.companyAge(c.age_days, c.exists)}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {result.review_id && level !== 'high' && <InterviewCard reviewId={result.review_id} onNavigate={onNavigate} />}
-
-      {result.review_id && <JobChat reviewId={result.review_id} onNavigate={onNavigate} />}
-
-      <p className="text-sm leading-normal text-muted">{t.disclaimer}</p>
-
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={onReset}
-          className="h-11 cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-page"
-        >
-          {t.checkAnother}
-        </button>
-        <button
-          type="button"
-          onClick={copyResult}
-          className="h-11 cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-page"
-        >
-          {copied ? t.copied : t.copyResult}
-        </button>
-        {level !== 'low' && (
-          <button
-            type="button"
-            onClick={copyWarning}
-            className="h-11 cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-page"
-          >
-            {warned ? t.copied : t.copyWarning}
-          </button>
+        {result.review_id && (
+          <aside aria-label={t.toolsTitle} className="flex min-w-0 flex-[1_1_320px] flex-col gap-4">
+            <p className="text-[13px] font-bold tracking-[0.08em] text-muted uppercase">{t.toolsTitle}</p>
+            {ai.review && level !== 'high' && <JobFitCard reviewId={result.review_id} onNavigate={onNavigate} />}
+            {level !== 'high' && <InterviewCard reviewId={result.review_id} onNavigate={onNavigate} />}
+            <JobChat reviewId={result.review_id} onNavigate={onNavigate} />
+          </aside>
         )}
       </div>
     </section>

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import AdminPage from './components/AdminPage'
 import AuthForm from './components/AuthForm'
-import CheckForm from './components/CheckForm'
+import CheckForm, { type InputMode } from './components/CheckForm'
 import Footer from './components/Footer'
 import Header, { type View } from './components/Header'
+import Icon from './components/Icon'
 import Info from './components/Info'
 import ProfilePage from './components/ProfilePage'
 import ResultCard from './components/ResultCard'
@@ -36,7 +37,7 @@ export default function App() {
   const [result, setResult] = useState<CheckResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [showPaste, setShowPaste] = useState(sharedText !== '')
+  const [mode, setMode] = useState<InputMode>(sharedText !== '' ? 'text' : 'link')
   const [formKey, setFormKey] = useState(0)
   const resultRef = useRef<HTMLDivElement>(null)
   const autoChecked = useRef(false)
@@ -50,7 +51,7 @@ export default function App() {
       // Wait for the card to render, then bring it into view (helps on phones).
       setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
     } catch (e) {
-      if (e instanceof CheckError && e.needsText) setShowPaste(true)
+      if (e instanceof CheckError && e.needsText) setMode('text')
       if (e instanceof CheckError && e.code === 'network') setError(t.errNetwork)
       else if (e instanceof CheckError && e.code !== 'generic') setError(e.message)
       else setError(t.errGeneric)
@@ -71,7 +72,7 @@ export default function App() {
   function handleReset() {
     setResult(null)
     setError(null)
-    setShowPaste(false)
+    setMode('link')
     setFormKey((k) => k + 1)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -90,66 +91,92 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
+  /** Opens the checker and scrolls to one of its sections ("how", "scams", "features"). */
+  function goToSection(id: string) {
+    setView('check')
+    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="sticky top-0 z-20 border-b border-line bg-page/90 px-4 backdrop-blur sm:px-6">
-        <div className="mx-auto max-w-190">
-          <Header dark={dark} onToggleTheme={toggle} onNavigate={navigate} />
+      <div className="sticky top-0 z-20 border-b border-line-soft bg-card/95 px-4 backdrop-blur sm:px-6">
+        <div className="mx-auto max-w-280">
+          <Header view={shown} dark={dark} onToggleTheme={toggle} onNavigate={navigate} onSection={goToSection} />
         </div>
       </div>
 
-      <main className="flex-1 px-4 pb-16 sm:px-6">
-        <div className="mx-auto max-w-190">
-          {shown === 'login' || shown === 'register' ? (
+      <main className="flex-1">
+        {shown === 'login' || shown === 'register' ? (
+          <div className="px-4 py-10 sm:px-6 sm:py-14">
             <AuthForm
               key={shown}
               mode={shown}
               onSwitch={() => navigate(shown === 'login' ? 'register' : 'login')}
               onDone={() => navigate('profile')}
             />
-          ) : shown === 'profile' && status === 'in' ? (
+          </div>
+        ) : shown === 'profile' && status === 'in' ? (
+          <div className="mx-auto max-w-280 px-4 pt-8 pb-16 sm:px-6">
             <ProfilePage onSessionEnded={() => navigate('login')} />
-          ) : shown === 'admin' && status === 'in' ? (
+          </div>
+        ) : shown === 'admin' && status === 'in' ? (
+          <div className="mx-auto max-w-280 px-4 pt-8 pb-16 sm:px-6">
             <AdminPage onSessionEnded={() => navigate('login')} />
-          ) : shown === 'profile' || shown === 'admin' ? null : (
-            <>
-              <div className="flex flex-col gap-3 pt-8 pb-8 sm:pt-10">
-                <p className="w-fit rounded-full border border-line bg-card px-3 py-1 text-sm font-semibold text-soft">{t.heroBadge}</p>
-                <h1 className="text-[32px] leading-[1.15] font-bold tracking-tight sm:text-[40px]">{t.heroTitle}</h1>
-                <p className="text-base leading-normal text-soft sm:text-lg">{t.heroText}</p>
-                <ul className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-sm font-medium text-ok">
-                  {t.heroPoints.map((p) => (
-                    <li key={p}>✓ {p}</li>
-                  ))}
-                </ul>
+          </div>
+        ) : shown === 'profile' || shown === 'admin' ? null : (
+          <>
+            <section className="border-b border-line-soft bg-card px-4 sm:px-6">
+              <div className="mx-auto flex max-w-280 flex-col gap-10 py-10 sm:py-16 lg:flex-row lg:items-center lg:gap-12">
+                <div className="flex flex-1 flex-col gap-5">
+                  <p className="flex w-fit items-center gap-2 rounded-full bg-brand-tint px-3 py-1.5 text-[13px] font-semibold text-brand">
+                    <Icon name="shield" size={16} />
+                    {t.heroEyebrow}
+                  </p>
+                  <h1 className="text-[36px] leading-[1.08] font-extrabold tracking-[-0.035em] sm:text-[52px]">
+                    {t.heroTitleA} <span className="text-brand">{t.heroTitleB}</span>
+                  </h1>
+                  <p className="max-w-[520px] text-[17px] leading-relaxed text-soft sm:text-[19px]">{t.heroText}</p>
+                  <ul className="flex flex-col gap-2.5 text-[15px]">
+                    {t.heroPoints.map((p) => (
+                      <li key={p} className="flex items-center gap-2.5">
+                        <span className="text-ok">
+                          <Icon name="check" strokeWidth={2.5} />
+                        </span>
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="flex flex-1 flex-col gap-4">
+                  <CheckForm
+                    key={formKey}
+                    loading={loading}
+                    mode={mode}
+                    initialText={formKey === 0 ? sharedText : ''}
+                    onModeChange={setMode}
+                    onSubmit={handleCheck}
+                  />
+                  {error && (
+                    <p role="alert" className="rounded-[10px] bg-danger-tint px-4 py-3 text-sm text-danger">
+                      {error}
+                    </p>
+                  )}
+                </div>
               </div>
+            </section>
 
-              <CheckForm
-                key={formKey}
-                loading={loading}
-                showPaste={showPaste}
-                initialText={formKey === 0 ? sharedText : ''}
-                onTogglePaste={() => setShowPaste((v) => !v)}
-                onSubmit={handleCheck}
-              />
-
-              {error && (
-                <p role="alert" className="mt-4 rounded-[10px] bg-danger-tint px-4 py-3 text-sm text-danger">
-                  {error}
-                </p>
-              )}
-
+            <div className="mx-auto max-w-280 px-4 sm:px-6">
               <div ref={resultRef} className="scroll-mt-24">
                 {result && <ResultCard result={result} onReset={handleReset} onNavigate={navigate} />}
               </div>
-
-              {!result && <Info onNavigate={navigate} />}
-            </>
-          )}
-        </div>
+              <Info onNavigate={navigate} />
+            </div>
+          </>
+        )}
       </main>
 
-      <Footer onNavigate={navigate} />
+      <Footer onNavigate={navigate} onSection={goToSection} />
     </div>
   )
 }

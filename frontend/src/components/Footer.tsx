@@ -1,12 +1,17 @@
 import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
-import Logo from './Logo'
 import type { View } from './Header'
+import Logo from './Logo'
 
 const YEAR = new Date().getFullYear()
-const LINK = 'min-h-11 cursor-pointer text-left text-sm text-soft hover:text-ink hover:underline'
+const LINK = 'min-h-10 cursor-pointer text-left text-sm text-soft hover:text-ink hover:underline'
 
-export default function Footer({ onNavigate }: { onNavigate: (view: View) => void }) {
+interface Props {
+  onNavigate: (view: View) => void
+  onSection: (id: string) => void
+}
+
+export default function Footer({ onNavigate, onSection }: Props) {
   const { t } = useLang()
   const { status } = useAuth()
 
@@ -16,25 +21,25 @@ export default function Footer({ onNavigate }: { onNavigate: (view: View) => voi
   }
 
   return (
-    <footer className="border-t border-line bg-card px-4 py-10 sm:px-6">
-      <div className="mx-auto flex max-w-190 flex-col gap-8">
-        <div className="grid gap-8 sm:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="border-t border-line-soft bg-card px-4 sm:px-6">
+      <div className="mx-auto flex max-w-280 flex-col gap-8 pt-12 pb-8">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <Logo size={28} />
-              <span className="text-lg font-bold tracking-tight">TrabahoCheck</span>
+              <span className="text-[17px] font-bold tracking-tight">TrabahoCheck</span>
             </div>
-            <p className="max-w-xs text-sm leading-normal text-soft">{t.footerAbout}</p>
+            <p className="max-w-xs text-sm leading-relaxed text-soft">{t.footerAbout}</p>
           </div>
 
-          <nav aria-label={t.footerProduct} className="flex flex-col items-start">
-            <div className="mb-1 text-sm font-semibold">{t.footerProduct}</div>
+          <nav aria-label={t.footerProductTitle} className="flex flex-col items-start">
+            <div className="mb-1.5 text-sm font-bold">{t.footerProductTitle}</div>
             <button type="button" onClick={() => go('check')} className={LINK}>
               {t.footerCheck}
             </button>
             {status === 'in' ? (
               <button type="button" onClick={() => go('profile')} className={LINK}>
-                {t.profile}
+                {t.navProfile}
               </button>
             ) : (
               <>
@@ -48,9 +53,22 @@ export default function Footer({ onNavigate }: { onNavigate: (view: View) => voi
             )}
           </nav>
 
-          <div className="flex flex-col gap-1">
-            <div className="mb-1 text-sm font-semibold">{t.footerSafe}</div>
-            <ul className="flex list-disc flex-col gap-1 pl-5 text-sm leading-normal text-soft">
+          <nav aria-label={t.footerLearn} className="flex flex-col items-start">
+            <div className="mb-1.5 text-sm font-bold">{t.footerLearn}</div>
+            <button type="button" onClick={() => onSection('how')} className={LINK}>
+              {t.navHow}
+            </button>
+            <button type="button" onClick={() => onSection('scams')} className={LINK}>
+              {t.navScams}
+            </button>
+            <button type="button" onClick={() => onSection('features')} className={LINK}>
+              {t.navFeatures}
+            </button>
+          </nav>
+
+          <div className="flex flex-col gap-1.5">
+            <div className="text-sm font-bold">{t.footerSafe}</div>
+            <ul className="flex flex-col gap-1 text-sm leading-relaxed text-soft">
               {t.footerTips.map((tip) => (
                 <li key={tip}>{tip}</li>
               ))}
@@ -58,9 +76,9 @@ export default function Footer({ onNavigate }: { onNavigate: (view: View) => voi
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-line pt-6 text-sm text-muted">
+        <div className="flex flex-col justify-between gap-2 border-t border-line-soft pt-5 text-[13px] text-muted sm:flex-row">
           <p>{t.footer}</p>
-          <p>© {YEAR} TrabahoCheck</p>
+          <p className="flex-none">© {YEAR} TrabahoCheck</p>
         </div>
       </div>
     </footer>

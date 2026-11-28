@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
 import type { AnswerLevel, InterviewFeedback, InterviewQuestion } from '../lib/types'
 import type { View } from './Header'
+import Icon, { IconBadge } from './Icon'
 
 const COLORS: Record<AnswerLevel, { color: string; tint: string }> = {
   strong: { color: 'var(--ok)', tint: 'var(--ok-tint)' },
@@ -14,7 +15,7 @@ const COLORS: Record<AnswerLevel, { color: string; tint: string }> = {
 const MAX_ANSWER = 2000
 
 const BUTTON =
-  'h-11 w-fit cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-page disabled:cursor-not-allowed disabled:opacity-50'
+  'h-11 w-fit cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50'
 const PRIMARY =
   'h-11 w-fit cursor-pointer rounded-[10px] bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50'
 
@@ -121,7 +122,7 @@ export default function InterviewCard({ reviewId, onNavigate }: Props) {
           </p>
         ) : (
           problem !== 'expired' && (
-            <button type="button" onClick={start} className={BUTTON}>
+            <button type="button" onClick={start} className={PRIMARY.replace('w-fit', 'w-full')}>
               {t.ivStart}
             </button>
           )
@@ -186,7 +187,10 @@ export default function InterviewCard({ reviewId, onNavigate }: Props) {
               onClick={() => setShowTip((v) => !v)}
               className="w-fit cursor-pointer text-sm font-semibold text-brand hover:underline"
             >
-              💡 {showTip ? t.ivHideTip : t.ivShowTip}
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="lightbulb" size={16} />
+                {showTip ? t.ivHideTip : t.ivShowTip}
+              </span>
             </button>
             {showTip && <p className="rounded-[10px] bg-page px-3 py-2 text-sm leading-normal text-soft">{q.tip[lang]}</p>}
           </div>
@@ -237,10 +241,13 @@ export default function InterviewCard({ reviewId, onNavigate }: Props) {
   }
 
   return (
-    <section aria-labelledby="interview" className="flex flex-col gap-3 rounded-[10px] border border-line p-4">
-      <h2 id="interview" className="text-base font-semibold">
-        🎤 {t.ivTitle}
-      </h2>
+    <section aria-labelledby="interview" className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5">
+      <div className="flex items-center gap-2.5">
+        <IconBadge name="mic" size={36} />
+        <h2 id="interview" className="text-base font-bold">
+          {t.ivTitle}
+        </h2>
+      </div>
       {body}
       {problem && (
         <p role="alert" className="rounded-[10px] bg-warn-tint px-3 py-2 text-sm text-warn">

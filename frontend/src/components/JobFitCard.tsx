@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
 import type { FitLevel } from '../lib/types'
 import type { View } from './Header'
+import { IconBadge } from './Icon'
 
 const COLORS: Record<FitLevel, { color: string; tint: string }> = {
   strong: { color: 'var(--ok)', tint: 'var(--ok-tint)' },
@@ -29,7 +30,9 @@ export default function JobFitCard({ reviewId, onNavigate }: Props) {
   }
 
   const button =
-    'h-11 w-fit cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-page'
+    'h-11 w-full cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-subtle'
+  const primary =
+    'h-11 w-full cursor-pointer rounded-[10px] bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50'
 
   let body
   if (status !== 'in') {
@@ -45,7 +48,7 @@ export default function JobFitCard({ reviewId, onNavigate }: Props) {
     body = (
       <>
         <p className="text-sm leading-normal text-soft">{t.fitText}</p>
-        <button type="button" onClick={load} className={button}>
+        <button type="button" onClick={load} className={primary}>
           {t.fitButton}
         </button>
       </>
@@ -109,7 +112,7 @@ export default function JobFitCard({ reviewId, onNavigate }: Props) {
             <ul className="flex flex-wrap gap-2">
               {fit.matched.map((m) => (
                 <li key={m} className="rounded-full bg-ok-tint px-3 py-1 text-sm font-medium text-ok">
-                  ✓ {m}
+                  {m}
                 </li>
               ))}
             </ul>
@@ -146,9 +149,14 @@ export default function JobFitCard({ reviewId, onNavigate }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-[10px] border border-line p-4">
-      <h2 className="text-base font-semibold">{t.fitTitle}</h2>
+    <section aria-labelledby="fit-title" className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5">
+      <div className="flex items-center gap-2.5">
+        <IconBadge name="briefcase" size={36} />
+        <h2 id="fit-title" className="text-base font-bold">
+          {t.fitTitle}
+        </h2>
+      </div>
       {body}
-    </div>
+    </section>
   )
 }

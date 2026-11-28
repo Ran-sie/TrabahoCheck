@@ -10,7 +10,7 @@ const COLORS: Record<ResumeLevel, string> = {
 }
 
 const BUTTON =
-  'h-11 w-fit cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-page disabled:cursor-not-allowed disabled:opacity-50'
+  'h-11 w-fit cursor-pointer rounded-[10px] border border-line-strong bg-card px-5 text-sm font-semibold hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-50'
 
 interface Props {
   /** Puts the AI's suggested headline or summary into the profile boxes (not saved until the user saves). */
@@ -128,7 +128,7 @@ export default function ResumeReviewCard({ onUse }: Props) {
   }
 
   return (
-    <section aria-labelledby="review" className="flex flex-col gap-3 rounded-2xl border border-line bg-card p-4 sm:p-6">
+    <section aria-labelledby="review" className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-5 sm:p-6">
       <div className="flex flex-col gap-1">
         <h2 id="review" className="text-lg font-bold tracking-tight">
           {t.reviewTitle}
