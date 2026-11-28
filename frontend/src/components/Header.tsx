@@ -1,5 +1,6 @@
 import { useAuth } from '../lib/auth-context'
 import { useLang } from '../lib/lang-context'
+import type { Origin } from '../lib/theme'
 import type { Lang } from '../lib/types'
 import Icon from './Icon'
 import Logo from './Logo'
@@ -9,7 +10,7 @@ export type View = 'check' | 'login' | 'register' | 'profile' | 'admin'
 interface Props {
   view: View
   dark: boolean
-  onToggleTheme: () => void
+  onToggleTheme: (origin?: Origin) => void
   onNavigate: (view: View) => void
   /** Opens the checker and scrolls to one of its sections. */
   onSection: (id: string) => void
@@ -84,12 +85,17 @@ export default function Header({ view, dark, onToggleTheme, onNavigate, onSectio
 
         <button
           type="button"
-          onClick={onToggleTheme}
+          onClick={(e) => {
+            const box = e.currentTarget.getBoundingClientRect()
+            onToggleTheme({ x: box.left + box.width / 2, y: box.top + box.height / 2 })
+          }}
           aria-label={dark ? t.toLight : t.toDark}
           title={dark ? t.toLight : t.toDark}
           className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] text-soft hover:bg-subtle hover:text-ink"
         >
-          <Icon name={dark ? 'sun' : 'moon'} />
+          <span key={dark ? 'sun' : 'moon'} className="theme-icon flex">
+            <Icon name={dark ? 'sun' : 'moon'} />
+          </span>
         </button>
 
         {signedIn ? (
