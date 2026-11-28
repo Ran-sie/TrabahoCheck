@@ -157,3 +157,56 @@ body {
     animation: none;
   }
 }
+
+/* Hero backdrop: a faint dot grid that fades out toward the bottom. */
+.hero-dots {
+  background-image: radial-gradient(circle at 1px 1px, var(--line) 1px, transparent 0);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black 30%, transparent 95%);
+}
+
+/* Things that appear (the result, cards) rise in gently. */
+.fade-up {
+  animation: fade-up 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* The score ring draws itself from zero. */
+.ring-draw {
+  animation: ring-draw 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both;
+}
+
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 453;
+  }
+}
+
+/* Small floating notes next to the check form. */
+.float-a {
+  animation: float 6s ease-in-out infinite;
+}
+.float-b {
+  animation: float 6s ease-in-out 3s infinite;
+}
+
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up,
+  .ring-draw,
+  .float-a,
+  .float-b {
+    animation: none;
+  }
+}

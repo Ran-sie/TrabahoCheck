@@ -105,7 +105,7 @@ export default function ResultCard({ result, onReset, onNavigate }: Props) {
   }
 
   return (
-    <section aria-live="polite" aria-labelledby="result-title" className="mt-8 flex flex-col gap-6">
+    <section aria-live="polite" aria-labelledby="result-title" className="fade-up mt-8 flex flex-col gap-6">
       <div
         className="flex flex-col items-start gap-6 rounded-[20px] border bg-card p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8"
         style={{ borderColor: loading ? 'var(--line-soft)' : s.tint }}
@@ -122,6 +122,7 @@ export default function ResultCard({ result, onReset, onNavigate }: Props) {
                 stroke={s.color}
                 strokeWidth="16"
                 strokeLinecap="round"
+                className="ring-draw"
                 strokeDasharray={`${(Math.max(score, 1) / 100) * RING} ${RING}`}
                 transform="rotate(-90 84 84)"
               />

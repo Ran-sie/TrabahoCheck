@@ -125,8 +125,13 @@ export default function App() {
           </div>
         ) : shown === 'profile' || shown === 'admin' ? null : (
           <>
-            <section className="border-b border-line-soft bg-card px-4 sm:px-6">
-              <div className="mx-auto flex max-w-280 flex-col gap-10 py-10 sm:py-16 lg:flex-row lg:items-center lg:gap-12">
+            <section className="relative overflow-hidden border-b border-line-soft bg-card px-4 sm:px-6">
+              <div aria-hidden="true" className="hero-dots pointer-events-none absolute inset-0" />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-32 -right-24 h-[420px] w-[420px] rounded-full bg-brand-tint opacity-70 blur-3xl"
+              />
+              <div className="relative mx-auto flex max-w-280 flex-col gap-10 py-10 sm:py-16 lg:flex-row lg:items-center lg:gap-12">
                 <div className="flex flex-1 flex-col gap-5">
                   <p className="flex w-fit items-center gap-2 rounded-full bg-brand-tint px-3 py-1.5 text-[13px] font-semibold text-brand">
                     <Icon name="shield" size={16} />
@@ -148,7 +153,21 @@ export default function App() {
                   </ul>
                 </div>
 
-                <div className="flex flex-1 flex-col gap-4">
+                <div className="relative flex flex-1 flex-col gap-4">
+                  <div
+                    aria-hidden="true"
+                    className="float-a absolute -top-5 -left-6 z-10 hidden items-center gap-2 rounded-xl border border-line-soft bg-card px-3 py-2 text-[13px] font-semibold text-danger shadow-lg lg:flex"
+                  >
+                    <Icon name="warning" size={16} />
+                    {t.heroNoteFlag}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="float-b absolute -right-5 -bottom-5 z-10 hidden items-center gap-2 rounded-xl border border-line-soft bg-card px-3 py-2 text-[13px] font-semibold text-ok shadow-lg lg:flex"
+                  >
+                    <Icon name="shieldCheck" size={16} />
+                    {t.heroNoteSafe}
+                  </div>
                   <CheckForm
                     key={formKey}
                     loading={loading}

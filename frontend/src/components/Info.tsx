@@ -21,7 +21,7 @@ export default function Info({ onNavigate }: { onNavigate: (view: View) => void 
         </h2>
         <ol className="mt-8 grid gap-5 sm:grid-cols-3">
           {t.how.map((s, i) => (
-            <li key={s.title} className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-6">
+            <li key={s.title} className="flex flex-col gap-3 rounded-2xl border border-line-soft bg-card p-6 transition hover:-translate-y-0.5 hover:border-line hover:shadow-md">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand font-bold text-white">{i + 1}</div>
               <div className="text-[17px] font-bold">{s.title}</div>
               <p className="text-[15px] leading-relaxed text-soft">{s.text}</p>
@@ -37,7 +37,7 @@ export default function Info({ onNavigate }: { onNavigate: (view: View) => void 
         </h2>
         <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {t.features.map((f, i) => (
-            <li key={f.title} className="flex gap-4 rounded-2xl border border-line-soft bg-card p-6">
+            <li key={f.title} className="flex gap-4 rounded-2xl border border-line-soft bg-card p-6 transition hover:-translate-y-0.5 hover:border-line hover:shadow-md">
               <IconBadge name={FEATURE_ICONS[i] ?? 'sparkle'} size={44} />
               <div className="flex flex-col gap-1">
                 <div className="text-base font-bold">{f.title}</div>
@@ -55,7 +55,7 @@ export default function Info({ onNavigate }: { onNavigate: (view: View) => void 
         </h2>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {t.scams.map((s) => (
-            <li key={s.title} className="flex flex-col gap-2.5 rounded-2xl border border-line-soft bg-card p-6">
+            <li key={s.title} className="flex flex-col gap-2.5 rounded-2xl border border-line-soft bg-card p-6 transition hover:-translate-y-0.5 hover:border-line hover:shadow-md">
               <span className="text-danger">
                 <Icon name="warning" size={24} />
               </span>
