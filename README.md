@@ -1,7 +1,7 @@
 # TrabahoCheck
 
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
@@ -18,6 +18,16 @@
 
 > The backend runs on a free server, so the very first request after a long idle period can take a few seconds.
 
+## Screenshots
+
+| Light | Dark |
+|---|---|
+| ![Home page in light mode](docs/screenshots/home-light.png) | ![Home page in dark mode](docs/screenshots/home-dark.png) |
+
+| Log in | Phone |
+|---|---|
+| ![Log in page](docs/screenshots/login.png) | <img src="docs/screenshots/home-phone.png" alt="Home page on a phone" width="260"> |
+
 ## Features
 
 - **Rule-based scam analysis**: detects upfront fees, fake cheques, task/commission scams, chat-only recruiters, unrealistic pay, free-email recruiters, and more. Supports English and Taglish phrasing.
@@ -25,7 +35,7 @@
 - **Optional AI second opinion**: any OpenAI-compatible provider (Groq, OpenRouter) or fully local via Ollama, shown next to the rule result.
 - **Job fit**: logged-in users can compare their saved profile with a checked job post and get a match score, what they already have, what is missing and tips to improve.
 - **Resume review and templates**: AI feedback on your profile (score, strengths, fixes, a better headline and summary), plus three resume designs you can download as a PDF.
-- **Ask about this job**: after a check, a chat box under the result lets logged-in users ask the AI about that job (is it safe, what to ask the recruiter, do I fit), in English or Taglish. It knows the job post, the red flags and the profile.
+- **Ask about this job**: after a check, a chat panel lets logged-in users ask the AI about that job (is it safe, what to ask the recruiter, do I fit), in English or Taglish. It knows the job post, the red flags and the profile.
 - **Practice interview**: the AI writes 5 interview questions for the checked job (with a tip for each). Type your answer and get a score out of 10, what was good, what to fix and a better sample answer, then a final average.
 - **Admin page**: the owner sees user stats, searches accounts, changes roles and deletes fake accounts (with their resume). Every admin request is checked on the server.
 - **Screenshot input**: in-browser OCR (Tesseract.js), so images never leave your machine.
@@ -37,7 +47,7 @@
 | Layer | Tools |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tesseract.js |
-| Backend | Laravel 13 (PHP 8.3), Sanctum token auth, rate limiting |
+| Backend | Laravel 13 (PHP 8.4), Sanctum token auth, rate limiting |
 | Database | SQLite locally, PostgreSQL (Supabase) in production, with row-level security |
 | AI | Any OpenAI-compatible API (Groq, OpenRouter) or Ollama |
 | Extension | Chrome/Edge/Brave (Manifest V3) |
@@ -54,7 +64,7 @@ docs/design Original UI/UX design files
 
 ## Getting started
 
-**Requirements:** PHP 8.3+, Composer, Node.js 20+
+**Requirements:** PHP 8.4+, Composer, Node.js 20+
 
 ```bash
 # Backend
